@@ -318,6 +318,13 @@ details.keep ul.btml{list-style:none;padding-left:0}
 .sv-res .mz li{grid-template-columns:minmax(0,5fr) minmax(40px,4fr) 3.6em}
 .sv-res .mz li>.mz-l:first-child{grid-column:auto}
 .lg{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+#v-jeu h3{margin-top:10px}
+#v-jeu .fourn{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);max-width:820px}
+#v-jeu .fourn ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:6px}
+#v-jeu>.sv{max-width:820px}
+#v-jeu>.act{max-width:820px}
+.mz.av li{grid-template-columns:minmax(0,5fr) minmax(40px,4fr) 3.6em 2.4em}
+.mz.av li>.mz-l:first-child{grid-column:auto}
 footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-block:16px 32px}
 </style>
 
@@ -369,7 +376,7 @@ footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padd
     </div>
     <div class="mapgrid">
       <div class="sheet" id="map"></div>
-      <div class="sitescol"><ol class="sites" id="sites"></ol><a class="site jeu-lk" href="#souvenirs"><span class="n">★</span><b>Jeu d'ouverture · Deux souvenirs</b><span class="c"></span><small>Deux moments de vos études, relus avec trois questions : sans points ni échelle</small></a><a class="site jeu-lk" href="#encheres"><span class="n">★</span><b>Jeu d'ouverture · Vos études</b><span class="c"></span><small>Qu'est-ce qui vous pousse à travailler pour vos études ? 100 points à répartir, à jouer en visio</small></a><a class="site jeu-lk" href="#emploi"><span class="n">★</span><b>Jeu d'ouverture · Votre premier emploi</b><span class="c"></span><small>Salaire, télétravail, intérêt des missions, RSE… Qu'est-ce qui pèsera dans votre choix ?</small></a></div>
+      <div class="sitescol"><ol class="sites" id="sites"></ol><a class="site jeu-lk" href="#arret"><span class="n">§</span><b>Séance · Lire un arrêt</b><span class="c"></span><small>TD 6 : l'évaluation et le classement par quotas devant la Cour de cassation (27 mars 2013)</small></a><a class="site jeu-lk" href="#souvenirs"><span class="n">★</span><b>Jeu d'ouverture · Deux souvenirs</b><span class="c"></span><small>Deux moments de vos études, relus avec trois questions : sans points ni échelle</small></a><a class="site jeu-lk" href="#encheres"><span class="n">★</span><b>Jeu d'ouverture · Vos études</b><span class="c"></span><small>Qu'est-ce qui vous pousse à travailler pour vos études ? 100 points à répartir, à jouer en visio</small></a><a class="site jeu-lk" href="#emploi"><span class="n">★</span><b>Jeu d'ouverture · Votre premier emploi</b><span class="c"></span><small>Salaire, télétravail, intérêt des missions, RSE… Qu'est-ce qui pèsera dans votre choix ?</small></a></div>
     </div>
   </section>
 
@@ -1156,11 +1163,84 @@ function jeu(h){const salle=h.endsWith('-salle'),k=h.replace('-salle',''),root=$
   if(k==='souvenirs')(salle?souvSalle:souvEtudiant)(root);else{const J=JEUX[k];J.k=k;(salle?jeuSalle:jeuEtudiant)(root,J)}
   const pp=el('p','src'),a=el('a',null,salle?'Ouvrir la vue des étudiants':'Vue de l\'animateur');a.href='#'+(salle?k:k+'-salle');pp.append(a);
   Object.keys(NOMS).filter(o=>o!==k).forEach(o=>{const b=el('a',null,'Autre jeu : '+NOMS[o]);b.href='#'+o+(salle?'-salle':'');pp.append(' · ',b)});root.append(pp)}
+/* ---- séance « Lire un arrêt » : l'évaluation et l'arrêt Hewlett-Packard (Cass. soc., 27 mars 2013, n° 11-26.539) ----
+   Vue étudiant (#arret) : un vote avant la lecture, les repères pour lire un arrêt, l'exercice « Qui parle ? » sur des extraits,
+   les trois questions du livret laissées ouvertes, un rappel de cours. Vue animateur (#arret-salle) : résultat du vote.
+   Message relais : « ARRET-x-y|identifiant », x = l / i / d (licite, illicite, cela dépend), y = s / e (syndicats, entreprise).
+   Les extraits sont cités du texte de l'arrêt, public. Aucune réponse rédigée aux questions du livret. */
+const AV=[['l','Licite'],['i','Illicite'],['d','Cela dépend']],AQ=[['s','Le comité d\'entreprise et les syndicats'],['e','La société Hewlett-Packard']];
+const PARLE=[['d','Le comité d\'entreprise et les syndicats'],['h','La direction de Hewlett-Packard'],['a','La cour d\'appel'],['c','La Cour de cassation']];
+const EXTRAITS=[
+ {t:'« une technique d\'évaluation reposant sur des quotas préétablis même indicatifs pour la répartition des salariés en différents groupes implique nécessairement la prise en compte de critères étrangers à l\'évaluation de l\'aptitude professionnelle des salariés »',a:'d',why:'C\'est une branche du moyen, introduite par « alors que » : l\'argument de ceux qui ont formé le pourvoi. Ce n\'est pas l\'avis de la Cour.'},
+ {t:'« je désapprouve la communication faite à cet égard. La direction ne donne aucune instruction de ce type. Cela n\'existe pas et ne doit pas exister. »',a:'h',why:'Propos du représentant de la direction devant le comité d\'entreprise, que la cour d\'appel cite parmi les pièces du dossier.'},
+ {t:'« il ressort des pièces du dossier qu\'un tel système, certes préconisé par un salarié encadrant, n\'a été ni retenu par la direction ni mis en place au sein de la société Hewlett Packard France »',a:'a',why:'Ce passage figure dans les motifs de l\'arrêt attaqué, après « aux motifs que » : la cour d\'appel examine les preuves et constate des faits.'},
+ {t:'« un système d\'évaluation mettant les salariés en compétition les uns avec les autres en fonction de critères en partie étrangers à leurs aptitudes professionnelles est source de stress et de souffrance »',a:'d',why:'Encore une branche du moyen : les demandeurs invoquent l\'obligation de sécurité de l\'employeur.'},
+ {t:'« Ces chiffres démontrent qu\'il n\'existe pas de pourcentage fixe ce qui exclut toute application d\'une évaluation sur le fondement de quotas »',a:'a',why:'La cour d\'appel tire une conclusion des constats d\'huissier. C\'est une appréciation des faits, qui relève des juges du fond.'},
+ {t:'« si la mise en oeuvre d\'un mode d\'évaluation reposant sur la création de groupes affectés de quotas préétablis que les évaluateurs sont tenus de respecter est illicite, la cour d\'appel, appréciant souverainement les éléments de preuve qui lui étaient soumis, a retenu qu\'il n\'était pas fait application au sein de la société HPF du "ranking" par quotas »',a:'c',why:'La phrase commence par « Mais attendu que » : c\'est la réponse de la Cour de cassation. Elle pose une règle, puis s\'en remet aux constatations de la cour d\'appel.'},
+ {t:'« REJETTE les pourvois principal et provoqué »',a:'c',why:'C\'est le dispositif, après « PAR CES MOTIFS » : la décision de la Cour de cassation.'}];
+function arretVote(root){
+  const ch=[null,null],ok=el('button','btn','Envoyer mon avis'),st=el('p','envoi'),box=el('div','sv');st.hidden=true;
+  const q=(titre,opts,i)=>{const row=el('div','sv-q',`<span>${titre}</span><span class="pm">${opts.map(o=>`<button type="button" class="cat" aria-pressed="false">${o[1]}</button>`).join('')}</span>`);
+    $$('button',row).forEach((bt,j)=>bt.onclick=()=>{ch[i]=opts[j][0];$$('button',row).forEach((x,k)=>x.setAttribute('aria-pressed',k===j));ok.disabled=ch.includes(null)});return row};
+  box.append(el('p',null,'Chez Hewlett-Packard France, un responsable écrit à ses managers : ils doivent classer <b>au moins 5 %</b> de leur équipe dans le groupe des moins bien notés et <b>au mieux 20 %</b> dans le groupe des mieux notés, quels que soient les résultats de chacun. Le comité d\'entreprise et cinq syndicats saisissent la justice.'),
+    q('Un tel classement par quotas est-il licite ?',AV,0),q('À votre avis, qui obtient gain de cause devant la Cour de cassation ?',AQ,1));
+  ok.type='button';ok.disabled=true;ok.onclick=()=>{const code='ARRET-'+ch.join('-');st.hidden=false;st.className='envoi';st.textContent='Envoi de votre avis…';
+    fetch(RELAIS+sujet('arret'),{method:'POST',body:code+'|'+monId()}).then(r=>{if(!r.ok)throw 0;st.classList.add('ok');st.textContent='Avis envoyé à l\'animateur. Vous pouvez le modifier : seul le dernier compte.'})
+      .catch(()=>{st.classList.add('ko');st.textContent='L\'envoi automatique n\'a pas abouti. Écrivez ce code dans le chat de la visio : '+code})};
+  root.append(box,ok,st)}
+function arretEtudiant(root){
+  const h=(n,t)=>el('h3',null,`${n}. ${t}`),act=el('div','act');
+  root.append(el('p','mono','Séance · TD 6, l\'évaluation des salariés'),el('h2',null,'Lire un arrêt : le classement par quotas devant la Cour de cassation'),
+    el('p','lede','Cour de cassation, chambre sociale, 27 mars 2013, pourvoi n° 11-26.539, publié au bulletin. Solution : rejet. Le texte complet est dans votre livret.'),
+    h(1,'Avant de lire : votre intuition'));
+  arretVote(root);
+  root.append(h(2,'Les repères pour lire un arrêt'),el('div','fourn',`<p>Un arrêt de la Cour de cassation fait entendre plusieurs voix. Les formules qui les introduisent permettent de s'y retrouver :</p>
+   <div class="tw"><table><tr><th>Formule</th><th>Ce qui suit</th><th>Qui parle</th></tr>
+   <tr><td>« Attendu, selon l'arrêt attaqué… »</td><td>Les faits et la procédure</td><td>La Cour de cassation résume</td></tr>
+   <tr><td>« fait grief à l'arrêt de… alors que… »</td><td>Le moyen et ses branches : les reproches adressés à la décision de la cour d'appel</td><td>Ceux qui ont formé le pourvoi</td></tr>
+   <tr><td>« aux motifs que… »</td><td>Le raisonnement de la décision attaquée</td><td>La cour d'appel</td></tr>
+   <tr><td>« Mais attendu que… »</td><td>La réponse au moyen</td><td>La Cour de cassation</td></tr>
+   <tr><td>« PAR CES MOTIFS »</td><td>Le dispositif : rejet du pourvoi, ou cassation de l'arrêt</td><td>La Cour de cassation</td></tr></table></div>
+   <p>La Cour de cassation ne rejuge pas les faits : elle vérifie que la cour d'appel a correctement appliqué le droit. Un <b>rejet</b> laisse la décision de la cour d'appel en place ; une <b>cassation</b> l'annule.</p>
+   <p>La procédure, dans cette affaire : le comité d'entreprise et les syndicats assignent la société ; la cour d'appel de Versailles les déboute le 8 septembre 2011 ; ils forment un pourvoi ; la Cour de cassation statue le 27 mars 2013.</p>`),
+   h(3,'Qui parle ?'),el('p','task','Sept extraits de l\'arrêt. Pour chacun, retrouvez la voix que l\'on entend.'));
+  classify(act,{cats:PARLE,items:EXTRAITS},()=>{});root.append(act,
+   h(4,'À vous : les trois questions du livret'),el('div','fourn',`<ol><li>De quel dispositif d'évaluation parle l'arrêt ?</li><li>Quelles sont les conditions à remplir pour que l'évaluation d'un salarié soit valide ?</li><li>Quels sont les problèmes soulevés au sujet du dispositif d'évaluation mis en place par la société Hewlett Packard France ?</li></ol><p>Appuyez chaque réponse sur un passage précis de l'arrêt, en indiquant qui parle.</p>`));
+  root.append(el('details','keep',`<summary>Rappel de cours</summary><div class="in"><p>L'employeur tient de son pouvoir de direction le droit d'évaluer le travail de ses salariés. Ce droit est encadré par le Code du travail :</p>
+   <ul><li><b>Art. L. 1222-2</b> : les informations demandées à un salarié ne peuvent avoir pour finalité que d'apprécier ses aptitudes professionnelles, et doivent présenter un lien direct et nécessaire avec cette évaluation.</li>
+   <li><b>Art. L. 1222-3</b> : le salarié est informé, avant leur mise en œuvre, des méthodes et techniques d'évaluation. Elles doivent être pertinentes au regard de la finalité poursuivie, et les résultats sont confidentiels.</li>
+   <li><b>Art. L. 4121-1</b> : l'employeur protège la santé physique et mentale des salariés.</li>
+   <li><b>Représentants du personnel</b> : ils sont consultés avant la mise en place d'un dispositif d'évaluation. En 2013, il s'agissait du comité d'entreprise et du CHSCT ; c'est aujourd'hui le comité social et économique.</li></ul></div></details>`))}
+function arretSalle(root){
+  const ta=el('textarea','jeu-ta'),live=el('p','envoi'),info=el('p','score'),res=el('div','jeu-out'),raz=el('button','btn ghost','Nouvelle manche : remettre à zéro'),recus=new Map(),cle='topicall-raz-arret',
+    reChat=/(?<![A-Za-z])ARRET-([lid])-([se])(?![-\w])/g,reMsg=/^ARRET-([lid])-([se])\|([a-z0-9]{4,16})$/;
+  let since='12h',vu=0,echecs=0,coupe=0;try{coupe=+localStorage.getItem(cle)||0}catch(e){}
+  ta.id='jeu-chat';ta.rows=4;ta.placeholder='Collez ici le contenu du chat. La page ne retient que les codes ARRET-…';
+  const calc=()=>{const auto=[...recus.values()].filter(r=>r.t>coupe).map(r=>r.v),chat=[...ta.value.matchAll(reChat)].map(m=>[m[1],m[2]]),all=[...auto,...chat],n=all.length;
+    info.textContent=n?`${n} participant${n>1?'s':''} pris en compte · ${auto.length} reçu${auto.length>1?'s':''} automatiquement`+(chat.length?` · ${chat.length} par le chat`:''):'Aucun avis pour l\'instant.';
+    if(!n){res.replaceChildren();return}
+    const bloc=(titre,opts,i)=>`<p><b>${titre}</b></p><ol class="mz av">${opts.map(o=>{const c=all.filter(a=>a[i]===o[0]).length,p=Math.round(c/n*100);return `<li><span class="mz-l">${o[1]}</span><span class="mz-b"><i style="width:${p}%"></i></span><span class="mz-v">${p} %</span><span class="mz-c">${c}</span></li>`}).join('')}</ol>`;
+    res.innerHTML=bloc('Le classement par quotas est-il licite ?',AV,0)+bloc('Qui obtient gain de cause devant la Cour de cassation ?',AQ,1)};
+  const releve=()=>{if(!ta.isConnected||$('#v-jeu').hidden)return;
+    fetch(RELAIS+sujet('arret')+'/json?poll=1&since='+since).then(r=>{if(!r.ok)throw 0;return r.text()}).then(tx=>{
+      tx.split('\n').forEach(l=>{let m;try{m=JSON.parse(l)}catch(e){return}if(!m||m.event!=='message')return;since=m.id||since;vu=Math.max(vu,(m.time||0)*1000);
+        const g=reMsg.exec(String(m.message||''));if(g)recus.set(g[3],{v:[g[1],g[2]],t:(m.time||0)*1000})});
+      echecs=0;live.className='envoi ok';live.textContent='Réception automatique active · dernier relevé à '+new Date().toLocaleTimeString('fr-FR')+(coupe?' · manche ouverte à '+new Date(coupe).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'');calc();setTimeout(releve,8000)})
+     .catch(()=>{echecs++;live.className='envoi ko';live.textContent='Réception automatique indisponible pour l\'instant (réseau, ou page ouverte sur claude.ai). Demandez les codes dans le chat et collez-les ci-dessous.';sec.open=true;setTimeout(releve,echecs>3?30000:12000)})};
+  raz.type='button';raz.onclick=()=>{coupe=Math.max(Date.now(),vu+1);try{localStorage.setItem(cle,coupe)}catch(e){}ta.value='';calc();live.textContent='Manche remise à zéro : seuls les avis envoyés à partir de maintenant comptent.'};
+  ta.oninput=calc;const opt=el('div','row');opt.append(raz);
+  const sec=el('details','keep','<summary>Secours : coller le chat de la séance</summary>'),inn=el('div','in'),lab=el('label',null,'Si l\'envoi automatique échoue chez un étudiant, il écrit son code dans le chat : copiez le chat ici.');lab.htmlFor='jeu-chat';inn.append(lab,ta);sec.append(inn);
+  live.textContent='Connexion au relais…';
+  root.append(el('p','mono','Vue de l\'animateur · à projeter en partage d\'écran'),el('h2',null,'Lire un arrêt : le vote de la salle'),
+    el('p','lede','Avant la lecture, chaque étudiant dit si le classement par quotas lui paraît licite, et qui gagne selon lui. Les avis arrivent ici d\'eux-mêmes.'),live,info,opt,res,sec,
+    el('p','src','Les avis transitent sans nom par un service relais (ntfy.sh), qui les efface au bout de douze heures. Un seul avis est compté par navigateur : le dernier.'));calc();releve()}
+function arret(h){const salle=h==='arret-salle',root=$('#v-jeu');root.replaceChildren();(salle?arretSalle:arretEtudiant)(root);
+  const pp=el('p','src'),a=el('a',null,salle?'Ouvrir la vue des étudiants':'Vue de l\'animateur');a.href=salle?'#arret':'#arret-salle';pp.append(a);root.append(pp)}
 function route(){
-  const h=location.hash.slice(1),t=SITES.find(s=>s.id===h),g=h.replace('-salle','') in NOMS;
+  const h=location.hash.slice(1),t=SITES.find(s=>s.id===h),ar=h==='arret'||h==='arret-salle',g=ar||h.replace('-salle','') in NOMS;
   $('#v-carte').hidden=!!t||g;$('#v-site').hidden=!t;$('#v-jeu').hidden=!g;
-  $('#crumb').textContent=g?'Carte › Jeu d\'ouverture':t?`Carte › ${t.city}`:'Carte des implantations';
-  if(g)jeu(h);
+  $('#crumb').textContent=ar?'Carte › Lire un arrêt':g?'Carte › Jeu d\'ouverture':t?`Carte › ${t.city}`:'Carte des implantations';
+  if(ar)arret(h);else if(g)jeu(h);
   if(t){$('#facade').innerHTML=facade(t.floors,t.hi);$('#s-tag').textContent=t.ep;$('#s-name').textContent=`${t.city} · ${t.theme}`;$('#s-intro').textContent=t.intro;
     drawPlan(t);$('#scene').replaceChildren();CUR=null;
     openRoom(t,t.rooms.find(r=>!DONE.has(r.id))||t.rooms[0],false)}
